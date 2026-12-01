@@ -1272,13 +1272,13 @@ contributors: Luca Casonato, Guy Bedford
           </h1>
           <dl class="header">
             <dt>description</dt>
-            <dd><ins>It creates a Source Text Module Record in _realm_ for the module source of _sourceRecord_.</ins></dd>
+            <dd><ins>It creates a Source Text Module Record in _realm_ for the module source of _sourceRecord_. It must only be called with a Module Source Record that was created by ParseModuleSource, which has already parsed its [[SourceText]] successfully.</ins></dd>
           </dl>
           <emu-alg>
             1. <ins>Assert: _sourceRecord_.[[ModuleSourceKind]] is *"ModuleSource"*.</ins>
             1. <ins>Assert: _sourceRecord_.[[SourceText]] is not ~none~.</ins>
             1. <ins>Let _body_ be ParseText(_sourceRecord_.[[SourceText]], |Module|).</ins>
-            1. <ins>Assert: _body_ is a Parse Node, because ParseModuleSource has already parsed _sourceRecord_.[[SourceText]] successfully.</ins>
+            1. <ins>Assert: _body_ is a Parse Node.</ins>
             1. Let _requestedModules_ be the ModuleRequests of _body_.
             1. Let _importEntries_ be the ImportEntries of _body_.
             1. Let _importedBoundNames_ be ImportedLocalNames(_importEntries_).
@@ -1307,7 +1307,7 @@ contributors: Luca Casonato, Guy Bedford
             1. Return Source Text Module Record { [[Realm]]: _realm_, [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[CycleRoot]]: ~empty~, [[HasTLA]]: _async_, [[AsyncEvaluation]]: *false*, [[TopLevelCapability]]: ~empty~, [[AsyncParentModules]]: « », [[PendingAsyncDependencies]]: ~empty~, [[Status]]: ~new~, [[EvaluationError]]: ~empty~, <del>[[HostDefined]]: _hostDefined_,</del> <ins>[[SourceRecord]]: _sourceRecord_,</ins> [[ECMAScriptCode]]: _body_, [[Context]]: ~empty~, [[ImportMeta]]: ~empty~, <del>[[ModuleSource]]: _moduleSourceObject_,</del> [[RequestedModules]]: _requestedModules_, [[LoadedModules]]: « », [[ImportEntries]]: _importEntries_, [[LocalExportEntries]]: _localExportEntries_, [[IndirectExportEntries]]: _indirectExportEntries_, [[StarExportEntries]]: _starExportEntries_, [[DFSIndex]]: ~empty~, [[DFSAncestorIndex]]: ~empty~ }.
           </emu-alg>
           <emu-note>
-            <p><ins>ParseModuleSource has already parsed _sourceRecord_.[[SourceText]] successfully. An implementation is not required to parse it again, provided each Source Text Module Record behaves as if it had its own Parse Nodes, for example in GetTemplateObject.</ins></p>
+            <p><ins>An implementation is not required to parse _sourceRecord_.[[SourceText]] again, provided each Source Text Module Record behaves as if it had its own Parse Nodes, for example in GetTemplateObject.</ins></p>
           </emu-note>
         </emu-clause>
 
