@@ -1522,6 +1522,9 @@ contributors: Luca Casonato, Guy Bedford
           <li>
             <ins>The [[ModuleSource]] of any returned Module Source Record must be _specifier_.</ins>
           </li>
+          <li>
+            <ins>The [[ModuleSourceKind]] of any returned Module Source Record must not be *"ModuleSource"*. Such Module Source Records are created only by ParseModuleSource.</ins>
+          </li>
         </ul>
       </emu-clause>
       <p><ins>The default implementation of HostGetModuleSourceRecord is to return ~not-a-source~.</ins></p>
