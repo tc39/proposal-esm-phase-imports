@@ -169,7 +169,9 @@ No ECMA-262 integration is needed beyond `HostLoadImportedModule` being able to 
 
 A `ModuleSource` instance can be supportable in structured clone, since the underlying
 source data has no realm-dependence. Any data stored in `[[HostDefined]]` would need to be
-defined to itself be structured cloneable to be able to be recreated.
+defined to itself be structured cloneable to be able to be recreated. Deserialization only
+creates a Module Source Record, through `ParseModuleSource`, with a Module Record being created when
+the source is imported.
 
 ## Layering
 
