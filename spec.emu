@@ -907,7 +907,7 @@ contributors: Luca Casonato, Guy Bedford
             1. Return ~unused~.
           1. Let _module_ be _moduleCompletion_.[[Value]].
           1. If _phase_ is ~source~, then
-            1. Let _moduleSource_ be <del>_module_.[[ModuleSource]]</del><ins>_module_.[[SourceRecord]].[[ModuleSource]]</ins>.
+            1. Let _moduleSource_ be _module_.[[ModuleSource]].
             1. If _moduleSource_ is ~empty~, then
               1. Perform ! Call(_promiseCapability_.[[Reject]], *undefined*, « a new *SyntaxError* »).
             1. Else,
@@ -1077,6 +1077,7 @@ contributors: Luca Casonato, Guy Bedford
         </emu-table>
 
         <p><ins>A <dfn id="module-source-record" variants="Module Source Records">Module Source Record</dfn> represents the host-defined identity data of a module source, independent of the linking and evaluation state of a Module Record. Every Module Record has a [[SourceRecord]] field whose value is a Module Source Record. A Module Source Record can exist without a Module Record.</ins></p>
+        <p><ins>A Module Source Record does not hold a Module Source Object. The Module Source Object for the source phase of a Module Record _module_ is the value of its [[ModuleSource]] field. When this is not ~empty~, it must be an object for which GetModuleSourceRecord returns a Module Source Record _sourceRecord_ such that ModuleSourcesEqual(_sourceRecord_, _module_.[[SourceRecord]]) is *true*.</ins></p>
         <emu-table id="table-module-source-record-fields" caption="Module Source Record Fields">
           <table>
             <thead>
@@ -1134,17 +1135,6 @@ contributors: Luca Casonato, Guy Bedford
               </td>
               <td>
                 <ins>A constant string identifying the kind of module source, to be used as the return value of the %Symbol.toStringTag% getter on %AbstractModuleSource%.</ins>
-              </td>
-            </tr>
-            <tr>
-              <td>
-                <ins>[[ModuleSource]]</ins>
-              </td>
-              <td>
-                <ins>an Object or ~empty~</ins>
-              </td>
-              <td>
-                <ins>The Module Source Object corresponding to this module source's source phase (<emu-xref href="#sec-module-source-objects"></emu-xref>), or ~empty~ if it is not available for this module kind. When set, it must have a [[Prototype]] internal slot containing an object whose initial [[Prototype]] is %AbstractModuleSource%.</ins>
               </td>
             </tr>
           </table>
@@ -1245,19 +1235,16 @@ contributors: Luca Casonato, Guy Bedford
           </h1>
           <dl class="header">
             <dt>description</dt>
-            <dd><ins>It creates a Module Source Record and its ModuleSource instance for _sourceText_, if _sourceText_ parses as a |Module|. It does not create a Module Record.</ins></dd>
+            <dd><ins>It creates a Module Source Record for _sourceText_, if _sourceText_ parses as a |Module|. It does not create a Module Record or a ModuleSource instance.</ins></dd>
           </dl>
           <emu-alg>
             1. Let _body_ be ParseText(_sourceText_, |Module|).
             1. If _body_ is a List of errors, return _body_.
             1. <ins>If _sourceIdentity_ is not present, set _sourceIdentity_ to CreateNewModuleSourceIdentity().</ins>
-            1. <ins>Let _moduleSourceObject_ be OrdinaryObjectCreate(%ModuleSource.prototype%, « [[ModuleSourceRecord]] »).</ins>
-            1. <ins>Let _moduleSourceRecord_ be the Module Source Record { [[HostDefined]]: _hostDefined_, [[SourceText]]: _sourceText_, [[SourceIdentity]]: _sourceIdentity_, [[ModuleSourceKind]]: *"ModuleSource"*, [[ModuleSource]]: _moduleSourceObject_ }.</ins>
-            1. <ins>Set _moduleSourceObject_.[[ModuleSourceRecord]] to _moduleSourceRecord_.</ins>
-            1. <ins>Return _moduleSourceRecord_.</ins>
+            1. <ins>Return the Module Source Record { [[HostDefined]]: _hostDefined_, [[SourceText]]: _sourceText_, [[SourceIdentity]]: _sourceIdentity_, [[ModuleSourceKind]]: *"ModuleSource"* }.</ins>
           </emu-alg>
           <emu-note>
-            <p><ins>Hosts pass _sourceIdentity_ when deserializing a Module Source Object that was serialized in another agent, so that the resulting Module Source Record is a <emu-xref href="#module-source-identity-transfer">transfer</emu-xref> of the identity of the original, subject to the <emu-xref href="#sec-module-source-record-invariants">Module Source Record Invariants</emu-xref>. No Module Record is created for it until it is imported.</ins></p>
+            <p><ins>Hosts pass _sourceIdentity_ when deserializing a Module Source Object that was serialized in another agent, so that the resulting Module Source Record is a <emu-xref href="#module-source-identity-transfer">transfer</emu-xref> of the identity of the original, subject to the <emu-xref href="#sec-module-source-record-invariants">Module Source Record Invariants</emu-xref>. The host creates the deserialized ModuleSource instance with CreateModuleSource. No Module Record is created for it until it is imported.</ins></p>
           </emu-note>
         </emu-clause>
 
@@ -1272,7 +1259,7 @@ contributors: Luca Casonato, Guy Bedford
           </h1>
           <dl class="header">
             <dt>description</dt>
-            <dd><ins>It creates a Source Text Module Record in _realm_ for the module source of _sourceRecord_. It must only be called with a Module Source Record that was created by ParseModuleSource, which has already parsed its [[SourceText]] successfully.</ins></dd>
+            <dd><ins>It creates a Source Text Module Record in _realm_ for the module source of _sourceRecord_, along with its ModuleSource instance. It must only be called with a Module Source Record that was created by ParseModuleSource, which has already parsed its [[SourceText]] successfully.</ins></dd>
           </dl>
           <emu-alg>
             1. <ins>Assert: _sourceRecord_.[[ModuleSourceKind]] is *"ModuleSource"*.</ins>
@@ -1304,7 +1291,8 @@ contributors: Luca Casonato, Guy Bedford
               1. Else,
                 1. Append _ee_ to _indirectExportEntries_.
             1. Let _async_ be _body_ Contains `await`.
-            1. Return Source Text Module Record { [[Realm]]: _realm_, [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[CycleRoot]]: ~empty~, [[HasTLA]]: _async_, [[AsyncEvaluation]]: *false*, [[TopLevelCapability]]: ~empty~, [[AsyncParentModules]]: « », [[PendingAsyncDependencies]]: ~empty~, [[Status]]: ~new~, [[EvaluationError]]: ~empty~, <del>[[HostDefined]]: _hostDefined_,</del> <ins>[[SourceRecord]]: _sourceRecord_,</ins> [[ECMAScriptCode]]: _body_, [[Context]]: ~empty~, [[ImportMeta]]: ~empty~, <del>[[ModuleSource]]: _moduleSourceObject_,</del> [[RequestedModules]]: _requestedModules_, [[LoadedModules]]: « », [[ImportEntries]]: _importEntries_, [[LocalExportEntries]]: _localExportEntries_, [[IndirectExportEntries]]: _indirectExportEntries_, [[StarExportEntries]]: _starExportEntries_, [[DFSIndex]]: ~empty~, [[DFSAncestorIndex]]: ~empty~ }.
+            1. <ins>Let _moduleSourceObject_ be CreateModuleSource(_sourceRecord_, _realm_).</ins>
+            1. Return Source Text Module Record { [[Realm]]: _realm_, [[Environment]]: ~empty~, [[Namespace]]: ~empty~, [[CycleRoot]]: ~empty~, [[HasTLA]]: _async_, [[AsyncEvaluation]]: *false*, [[TopLevelCapability]]: ~empty~, [[AsyncParentModules]]: « », [[PendingAsyncDependencies]]: ~empty~, [[Status]]: ~new~, [[EvaluationError]]: ~empty~, <del>[[HostDefined]]: _hostDefined_,</del> <ins>[[SourceRecord]]: _sourceRecord_,</ins> [[ECMAScriptCode]]: _body_, [[Context]]: ~empty~, [[ImportMeta]]: ~empty~, <ins>[[ModuleSource]]: _moduleSourceObject_, </ins>[[RequestedModules]]: _requestedModules_, [[LoadedModules]]: « », [[ImportEntries]]: _importEntries_, [[LocalExportEntries]]: _localExportEntries_, [[IndirectExportEntries]]: _indirectExportEntries_, [[StarExportEntries]]: _starExportEntries_, [[DFSIndex]]: ~empty~, [[DFSAncestorIndex]]: ~empty~ }.
           </emu-alg>
           <emu-note>
             <p><ins>An implementation is not required to parse _sourceRecord_.[[SourceText]] again, provided each Source Text Module Record behaves as if it had its own Parse Nodes, for example in GetTemplateObject.</ins></p>
@@ -1336,7 +1324,7 @@ contributors: Luca Casonato, Guy Bedford
                 1. Perform ! _env_.CreateImmutableBinding(_in_.[[LocalName]], *true*).
                 1. Perform ! _env_.InitializeBinding(_in_.[[LocalName]], _namespace_).
               1. Else if _in_.[[ImportName]] is ~source~, then
-                1. Let _moduleSourceObject_ be _importedModule_.<del>[[ModuleSource]]</del><ins>[[SourceRecord]].[[ModuleSource]]</ins>.
+                1. Let _moduleSourceObject_ be _importedModule_.[[ModuleSource]].
                 1. If _moduleSourceObject_ is ~empty~, throw a *SyntaxError* exception.
                 1. Perform ! _env_.CreateImmutableBinding(_in_.[[LocalName]], *true*).
                 1. Perform ! _env_.InitializeBinding(_in_.[[LocalName]], _moduleSourceObject_).
@@ -1451,7 +1439,7 @@ contributors: Luca Casonato, Guy Bedford
           </dl>
           <emu-alg>
             1. Let _realm_ be the current Realm Record.
-            1. <ins>Let _moduleSourceRecord_ be the Module Source Record { [[HostDefined]]: *undefined*, [[SourceText]]: ~none~, [[SourceIdentity]]: CreateNewModuleSourceIdentity(), [[ModuleSourceKind]]: *"SyntheticModule"*, [[ModuleSource]]: ~empty~ }.</ins>
+            1. <ins>Let _moduleSourceRecord_ be the Module Source Record { [[HostDefined]]: *undefined*, [[SourceText]]: ~none~, [[SourceIdentity]]: CreateNewModuleSourceIdentity(), [[ModuleSourceKind]]: *"SyntheticModule"* }.</ins>
             1. Let _setDefaultExport_ be a new Abstract Closure with parameters (_module_) that captures _defaultExport_ and performs the following steps when called:
               1. Perform SetSyntheticModuleExport(_module_, *"default"*, _defaultExport_).
               1. Return NormalCompletion(~unused~).
@@ -1518,9 +1506,6 @@ contributors: Luca Casonato, Guy Bedford
           </li>
           <li>
             <ins>If called multiple times with the same _specifier_, the [[SourceIdentity]] of every returned Module Source Record must be equal.</ins>
-          </li>
-          <li>
-            <ins>The [[ModuleSource]] of any returned Module Source Record must be _specifier_.</ins>
           </li>
           <li>
             <ins>The [[ModuleSourceKind]] of any returned Module Source Record must not be *"ModuleSource"*. Such Module Source Records are created only by ParseModuleSource.</ins>
@@ -1601,6 +1586,29 @@ contributors: Luca Casonato, Guy Bedford
       <h1><ins>Properties of ModuleSource Instances</ins></h1>
       <p>ModuleSource instances are ordinary objects that inherit properties from the %ModuleSource% prototype object.</p>
       <p><ins>ModuleSource instances have a [[ModuleSourceRecord]] internal slot.</ins></p>
+      <emu-clause id="sec-createmodulesource" type="abstract operation">
+        <h1>
+          <ins>
+            CreateModuleSource (
+              _sourceRecord_: a Module Source Record,
+              _realm_: a Realm Record,
+            ): a ModuleSource instance
+          </ins>
+        </h1>
+        <dl class="header">
+          <dt>description</dt>
+          <dd><ins>It creates a ModuleSource instance in _realm_ for _sourceRecord_.</ins></dd>
+        </dl>
+        <emu-alg>
+          1. <ins>Assert: _sourceRecord_.[[ModuleSourceKind]] is *"ModuleSource"*.</ins>
+          1. <ins>Let _moduleSource_ be OrdinaryObjectCreate(_realm_.[[Intrinsics]].[[%ModuleSource.prototype%]], « [[ModuleSourceRecord]] »).</ins>
+          1. <ins>Set _moduleSource_.[[ModuleSourceRecord]] to _sourceRecord_.</ins>
+          1. <ins>Return _moduleSource_.</ins>
+        </emu-alg>
+        <emu-note>
+          <p><ins>More than one ModuleSource instance can have the same Module Source Record. Each Source Text Module Record has its own ModuleSource instance, created in its realm, so importing a ModuleSource instance in the ~source~ phase returns the ModuleSource instance of the Module Record loaded for the importing realm, which can be a different object.</ins></p>
+        </emu-note>
+      </emu-clause>
     </emu-clause>
   </emu-clause>
 </emu-clause>
